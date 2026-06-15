@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.packages/
+.env
+.pytest_cache/
+work/
+outputs/
+data/*.db
+storage/uploads/*
+storage/exports/*
+storage/recordings/*
+!storage/uploads/.gitkeep
+!storage/exports/.gitkeep
+!storage/recordings/.gitkeep

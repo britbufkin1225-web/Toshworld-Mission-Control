@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toshworld Mission Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><span></span><span></span><span></span></div>
+      <div>
+        <p class="eyebrow">LOCAL AUDIO OPERATIONS // NODE 01</p>
+        <h1>TOSHWORLD <strong>MISSION CONTROL</strong></h1>
+      </div>
+    </div>
+    <div class="status"><i></i> SYSTEM ONLINE <small id="clock">--:--:--</small></div>
+  </header>
+
+  <main>
+    <section class="hero-grid">
+      <article class="panel telemetry">
+        <div class="panel-head"><span>01 // TELEMETRY</span><b>LIVE</b></div>
+        <div class="stats">
+          <div><small>AUDIO FILES</small><strong id="file-count">00</strong><span>TRACKS INDEXED</span></div>
+          <div><small>PLAYLISTS</small><strong id="playlist-count">00</strong><span>ACTIVE DECKS</span></div>
+          <div><small>LOCAL STORAGE</small><strong id="storage-count">0 B</strong><span>VAULT USAGE</span></div>
+        </div>
+        <div class="wave" aria-hidden="true">
+          <i style="--h:38%"></i><i style="--h:72%"></i><i style="--h:48%"></i><i style="--h:90%"></i>
+          <i style="--h:60%"></i><i style="--h:100%"></i><i style="--h:44%"></i><i style="--h:78%"></i>
+          <i style="--h:32%"></i><i style="--h:88%"></i><i style="--h:55%"></i><i style="--h:68%"></i>
+          <i style="--h:94%"></i><i style="--h:42%"></i><i style="--h:74%"></i><i style="--h:52%"></i>
+        </div>
+      </article>
+
+      <article class="panel upload-panel">
+        <div class="panel-head"><span>02 // INTAKE PORT</span><b>READY</b></div>
+        <form id="upload-form" class="dropzone">
+          <input id="audio-upload" name="audio" type="file" accept=".mp3,.wav,.flac,.aac,.ogg,.m4a" required>
+          <label for="audio-upload">
+            <span class="upload-icon">+</span>
+            <strong>DROP AUDIO SIGNAL</strong>
+            <small>MP3 / WAV / FLAC / AAC / OGG / M4A</small>
+          </label>
+          <button type="submit">INITIATE UPLOAD</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="panel library">
+      <div class="panel-head">
+        <span>03 // AUDIO VAULT</span>
+        <div class="tools">
+          <input id="file-search" type="search" placeholder="SEARCH SIGNALS...">
+          <select id="format-filter"><option value="">ALL FORMATS</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>SIGNAL</th><th>FORMAT</th><th>SIZE</th><th>ADDED</th><th>PATH</th><th>CONTROL</th></tr></thead>
+          <tbody id="file-table"></tbody>
+        </table>
+      </div>
+      <div id="file-empty" class="empty">NO AUDIO SIGNALS DETECTED. USE THE INTAKE PORT TO BEGIN.</div>
+    </section>
+
+    <section class="console-grid">
+      <article class="panel playlist-panel">
+        <div class="panel-head"><span>04 // PLAYLIST DECK</span><b id="deck-state">STANDBY</b></div>
+        <form id="playlist-form" class="inline-form">
+          <input name="name" placeholder="NEW PLAYLIST NAME" required>
+          <button type="submit">CREATE DECK</button>
+        </form>
+        <div class="deck-layout">
+          <div id="playlist-list" class="playlist-list"></div>
+          <div class="deck-detail">
+            <div id="deck-empty" class="empty">SELECT OR CREATE A PLAYLIST DECK.</div>
+            <div id="deck-content" hidden>
+              <div class="deck-title">
+                <div><small>ACTIVE DECK</small><h2 id="active-playlist-name"></h2></div>
+                <button id="share-button" class="ghost">SHARE LINK</button>
+              </div>
+              <form id="add-track-form" class="inline-form">
+                <select id="track-select" required><option value="">SELECT TRACK...</option></select>
+                <button type="submit">LOAD TRACK</button>
+              </form>
+              <ol id="playlist-tracks" class="track-list"></ol>
+              <div class="export-row">
+                <span>EXPORT MATRIX</span>
+                <button data-export="json">JSON</button>
+                <button data-export="m3u">M3U</button>
+                <button data-export="csv">CSV</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel side-console">
+        <div class="tabs">
+          <button class="tab active" data-tab="import">IMPORT</button>
+          <button class="tab" data-tab="capture">CAPTURE</button>
+          <button class="tab" data-tab="sound">SOUND LAB</button>
+        </div>
+        <div id="import-tab" class="tab-content active">
+          <p class="section-copy">Restore a JSON or M3U playlist manifest. Matching files already in the vault will be linked automatically.</p>
+          <form id="import-form" class="stack-form">
+            <input name="name" placeholder="OPTIONAL PLAYLIST NAME">
+            <label class="file-field">CHOOSE MANIFEST<input name="playlist_file" type="file" accept=".json,.m3u,.m3u8" required></label>
+            <button type="submit">IMPORT MANIFEST</button>
+          </form>
+        </div>
+        <div id="capture-tab" class="tab-content">
+          <form id="capture-form" class="stack-form">
+            <input name="session_name" placeholder="SESSION NAME" required>
+            <div class="split"><select name="source_type"><option>microphone</option><option>line-in</option><option>system-audio</option></select><select name="format"><option>wav</option><option>mp3</option><option>flac</option></select></div>
+            <input name="input_device" placeholder="INPUT DEVICE">
+            <textarea name="notes" placeholder="CAPTURE NOTES"></textarea>
+            <button type="submit">PLAN CAPTURE SESSION</button>
+          </form>
+          <div id="capture-list" class="mini-list"></div>
+        </div>
+        <div id="sound-tab" class="tab-content">
+          <form id="sound-form" class="stack-form">
+            <input name="name" placeholder="PRESET NAME" required>
+            <div class="knob-grid">
+              <label>BASS <output>0</output><input name="bass_boost" type="range" min="-12" max="12" value="0"></label>
+              <label>TREBLE <output>0</output><input name="treble_boost" type="range" min="-12" max="12" value="0"></label>
+              <label>GAIN <output>0</output><input name="gain" type="range" min="-12" max="12" value="0"></label>
+              <label>CROSSFADE <output>3</output><input name="crossfade_seconds" type="range" min="0" max="12" value="3"></label>
+            </div>
+            <div class="toggles"><label><input name="compression_enabled" type="checkbox"> COMPRESSION</label><label><input name="limiter_enabled" type="checkbox"> LIMITER</label></div>
+            <button type="submit">STORE PRESET</button>
+          </form>
+          <div id="preset-list" class="mini-list"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel activity">
+      <div class="panel-head"><span>05 // SYSTEM ACTIVITY</span><b>EVENT STREAM</b></div>
+      <div id="activity-feed" class="activity-feed"></div>
+    </section>
+  </main>
+
+  <div id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
